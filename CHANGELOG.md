@@ -6,11 +6,20 @@ in the same PR; `docs/releasing.md` says how a release dates it.
 
 ## Unreleased
 
+### Breaking
+
+- The reply check is removed, with its `catchAsks` setting. A small model read each of Claude's replies and pinned
+  the questions it asked without pinning them; in use it mostly repeated asks already pinned, and pinned closing
+  offers. The plugin now makes no model calls. An ask it pinned on a saved board stays, as an ordinary ask.
+- `/sticky usage` is removed with it: it reported the reply check's calls.
+
 ### Changed
 
 - The board opens in its pane beside the transcript with its first item, not only past 10 lines, and closes when
   the last item goes, unless `/sticky` opened it. Background shells alone stay above the prompt. Closing the pane
   keeps the board above the prompt until it is empty; a terminal under 144 columns keeps the band, as before.
+- The system prompt's section tells Claude that a question its reply puts to you, and needs answered, is an ask
+  to pin before the turn ends.
 
 ## 0.2.1 (2026-11-12)
 
