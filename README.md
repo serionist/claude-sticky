@@ -64,8 +64,8 @@ nothing from a plugin until you send something yourself: the answers then stay m
 box, and Enter sends them.
 
 The board opens in a pane beside the transcript with its first item and closes when the last one goes; background
-shells alone show above the prompt. `/sticky` moves it between the pane and the band above the prompt, and closing the
-pane keeps it in the band until the board is empty. `/sticky 3` opens or closes the detail of item 3.
+shells alone show above the prompt. `/sticky` moves it between the pane and the band above the prompt: closing the
+pane keeps it in the band until the board is empty, and a pane `/sticky` opened stays until you close it. `/sticky 3` opens or closes the detail of item 3.
 
 The last row of the board holds its own actions and **keys**. Press `k` there, or click it, to list every key:
 
@@ -120,8 +120,8 @@ The text on the board goes into the session's own model requests and nowhere els
 - Answers you press while Claude is working reach it when the turn ends, not during it. A reply you type is read
   during the turn.
 
-These have not been tried in a live session yet: closing the pane by hand, the jump from a number to the transcript,
-a board after a real restart, notifications on Windows Terminal, the list of background shells, Claude changing
+These have not been tried in a live session yet: the jump from a number to the transcript,
+a board after a real restart, notifications on Windows Terminal, Claude changing
 the status of a job's part, answers held until a turn ends, and answers sent right after you stop a turn. [docs/testing-by-hand.md](docs/testing-by-hand.md) has the steps for each.
 
 ## Uninstall

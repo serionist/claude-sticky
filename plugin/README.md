@@ -1,6 +1,6 @@
 # sticky
 
-Keeps a board above the Claude Code prompt: what Claude needs from you, what is still running, and what you should
+Keeps a board beside the Claude Code transcript: what Claude needs from you, what is still running, and what you should
 not miss. Step away from a long session, and when you come back read the board instead of scrolling the transcript.
 
 Claude pins items to it with two tools, `pin` and `unpin`: an **ask** (`?`) for a decision, an approval or a step
@@ -15,7 +15,8 @@ are listed by themselves as each turn ends. Each item has a number and stays unt
   board and send them as one message.
 - **Details** open under an item; its age shows; its number jumps to where it was pinned.
 - **The pane:** the board opens beside the transcript with its first item, on a terminal of 144 columns or more,
-  and closes with its last; on a narrower one it sits above the prompt. `/sticky` moves it by hand; `/sticky 3` opens item 3's detail; `/sticky usage` reports the reply check's calls and tokens.
+  and closes with its last, unless `/sticky` opened it; on a narrower one it sits above the prompt. `/sticky` moves
+  it by hand; `/sticky 3` opens item 3's detail; `/sticky usage` reports the reply check's calls and tokens.
 - **Keys:** `ctrl+x`, then `tab`, gives the board the keyboard; then `a` sends answers, `e` opens every detail and
   job, `s` moves the board, `esc` goes back to the prompt.
 

@@ -9,8 +9,8 @@ in the same PR; `docs/releasing.md` says how a release dates it.
 ### Changed
 
 - The board opens in its pane beside the transcript with its first item, not only past 10 lines, and closes when
-  the last item goes. Background shells alone stay above the prompt. Closing the pane keeps the board above the
-  prompt until it is empty; a terminal under 144 columns keeps the band, as before.
+  the last item goes, unless `/sticky` opened it. Background shells alone stay above the prompt. Closing the pane
+  keeps the board above the prompt until it is empty; a terminal under 144 columns keeps the band, as before.
 
 ## 0.2.1 (2026-11-12)
 

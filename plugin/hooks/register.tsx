@@ -192,7 +192,8 @@ const listed = (item: Item) =>
 
 /**
  * Seats the board where its items and the person's choice put it: opens the
- * pane once an item is pinned or on their /sticky, closes it when the last goes.
+ * pane once an item is pinned or on their /sticky, and closes it when the last
+ * goes, unless their /sticky opened it.
  * Background work alone stays in the band: a dev server should not pull a pane
  * open, and its list is refreshed only as a turn ends.
  */
