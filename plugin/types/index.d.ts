@@ -34,7 +34,7 @@ export type Task = { id: string; type: string; label: string; status?: string }
 
 /**
  * `mode`: `auto` opens the pane while the board holds an item, `pane` is the person's
- * /sticky, `band` their closing of the pane. `isInPane`: the pane draws it now.
+ * /sticky on an empty board, `band` their closing of the pane. `isInPane`: the pane draws it now.
  */
 export type Layout = { mode: 'auto' | 'pane' | 'band'; isInPane: boolean }
 

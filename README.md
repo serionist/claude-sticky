@@ -65,7 +65,8 @@ box, and Enter sends them.
 
 The board opens in a pane beside the transcript with its first item and closes when the last one goes; background
 shells alone show above the prompt. `/sticky` moves it between the pane and the band above the prompt: closing the
-pane keeps it in the band until the board is empty, and a pane `/sticky` opened stays until you close it. `/sticky 3` opens or closes the detail of item 3.
+pane keeps it in the band until the board is empty, and a pane `/sticky` opened on an empty board stays until you
+close it. `/sticky 3` opens or closes the detail of item 3.
 
 The last row of the board holds its own actions and **keys**. Press `k` there, or click it, to list every key:
 

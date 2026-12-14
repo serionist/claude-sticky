@@ -490,6 +490,24 @@ test('/sticky and the key for the side move the board to the pane and back', asy
   expect(await shown($, BAND)).toContain('in the Sticky pane')
 })
 
+test('a pane /sticky opened closes with the last item, unless the board was empty', async ($, on) => {
+  const { seats } = await engine($, on, { isWide: true })
+  await pin($, 'note', 'Branch is not pushed')
+  await sticky($, '')
+  expect(await shown($, BAND)).toContain('Branch is not pushed')
+
+  // Brought back by /sticky, the pane follows the default rule again.
+  expect((await sticky($, '')).text).toBe('The sticky board is in its pane.')
+  await $.tool.call({ tool: UNPIN, ids: ['1'] })
+  expect(seats).toEqual(['open', 'close by plugin', 'open', 'close by plugin'])
+
+  // Opened on an empty board, it stays until the person closes it.
+  expect((await sticky($, '')).text).toBe('The sticky board is in its pane.')
+  await pin($, 'note', 'Tag pushed')
+  await $.tool.call({ tool: UNPIN, ids: ['2'] })
+  expect(seats.at(-1)).toBe('open')
+})
+
 test('a /clear takes the board off the screen', async ($, on) => {
   await engine($, on)
   await pin($, 'ask', 'Merge to main?')
@@ -778,4 +796,14 @@ test('a board is kept under its session and taken up at the next start', async (
   await $.tool.call({ tool: UNPIN, ids: [4, 5] })
   expect(store.has('board:s1')).toBe(false)
   expect(store.has('board:other')).toBe(true)
+})
+
+test('a kept board opens the pane as the session starts', async ($, on) => {
+  const { seats } = await engine($, on, {
+    isWide: true,
+    kept: { 'board:s1': { seq: 1, items: [{ id: '1', kind: 'ask', text: 'Merge to main?' }] } },
+  })
+
+  expect(seats).toEqual(['open'])
+  expect(await shown($, PANE)).toContain('Merge to main?')
 })

@@ -23,7 +23,7 @@ Nine atoms under `sticky` in `$.state`, declared in `types/index.d.ts`:
 |---|---|
 | `board` | `{ seq, items }`: `seq` is the last number given out, so none is given twice in a session; a kept board also has `savedAt` |
 | `tasks` | the background work the engine listed at the last turn end |
-| `layout` | `mode` (`auto`, `pane` for the person's `/sticky`, `band` for their closing of the pane) and `isInPane` |
+| `layout` | `mode` (`auto`, `pane` for the person's `/sticky` on an empty board (with items it sets `auto`), `band` for their closing of the pane) and `isInPane` |
 | `open` | the numbers of the items whose detail is shown, and `group:<name>` for each job opened |
 | `picks` | the answer pressed for each ask, until it is sent |
 | `now` | the time the ages are drawn from, moved on each minute while the board holds anything |
