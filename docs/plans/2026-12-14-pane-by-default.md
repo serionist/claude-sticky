@@ -1,9 +1,9 @@
 ---
 title: Open the board in the pane by default
 issue: "#24"
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: serionist
+approved_at: 2026-12-14
 ---
 
 # Open the board in the pane by default
