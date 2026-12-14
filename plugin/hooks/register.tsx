@@ -6,8 +6,6 @@ import type { Board, Item, Kind, Layout, Picks, Sending, Spent, Task, Tone } fro
 const PIN = 'mcp__sticky__pin'
 const UNPIN = 'mcp__sticky__unpin'
 const PANE = 'sticky'
-// A board of more lines than this moves from the band to the pane.
-const BAND_LINES = 10
 // The pane's width when docked beside the transcript, in columns.
 const PANE_COLUMNS = 48
 const MINUTE_MS = 60_000
@@ -193,19 +191,18 @@ const listed = (item: Item) =>
     .join(' ')
 
 /**
- * Seats the board where its length and the person's choice put it: opens the
- * pane for a long board or their /sticky, closes it for a short one.
+ * Seats the board where its items and the person's choice put it: opens the
+ * pane once an item is pinned or on their /sticky, and closes it when the last
+ * goes, unless their /sticky opened it.
+ * Background work alone stays in the band: a dev server should not pull a pane
+ * open, and its list is refreshed only as a turn ends.
  */
 const arrange = async ($: EngineInterface) => {
-  const { items } = await read($, board)
-  // A group of parts is one line until the person opens it.
-  const lines =
-    items.filter(item => item.kind !== 'progress').length + laidOut(items).length + (await read($, tasks)).length
+  const hasItems = (await read($, board)).items.length > 0
   const { mode, isInPane } = await read($, layout)
-  const isLong = lines > BAND_LINES
-  // Their closing of the pane holds only while the board is long.
-  const settled = mode === 'band' && !isLong ? 'auto' : mode
-  const wantsPane = settled === 'pane' || (settled === 'auto' && isLong)
+  // Their closing of the pane holds until the board is empty.
+  const settled = mode === 'band' && !hasItems ? 'auto' : mode
+  const wantsPane = settled === 'pane' || (settled === 'auto' && hasItems)
   let isNowInPane = isInPane
 
   if (wantsPane && !isInPane) {

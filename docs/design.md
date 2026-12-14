@@ -100,20 +100,21 @@ number of parts when none has a status, then **more** or **less** and **×**, wh
 parts are listed under it as ordinary rows, each with its own number, **more** and **×**. A job opens under the key
 `group:<name>` in `open`, so `e` opens and closes jobs with the details; `/sticky <n>` opens only an item's detail.
 
-The status line counts each part under "in progress"; `arrange` counts a job as one line.
+The status line counts each part under "in progress".
 
 ## Where the board draws
 
 - **The band** (`ui.render` for `AbovePrompt`) draws the board when it holds anything and no survey is showing;
   otherwise the engine's own band draws.
 - **The pane** (`ui.render` for `Pane`, id `sticky`, 48 columns) draws the same tree in full.
-- `arrange` seats it after every change: more than `BAND_LINES` (10) lines, counting each ask, note, ungrouped progress
-  item, job and task as one, or `mode: pane`, opens the pane; a short board in `auto` closes it. While the pane holds
-  the list, the band draws only its first line.
+- `arrange` seats it after every change, `adopt` and turn end: an item on the board in `auto`, or `mode: pane`, opens
+  the pane; an empty board in `auto` closes it. Background tasks alone do not open it: a dev server would pull a pane
+  open that, with the task list refreshed only at a turn's end, outlasts it. While the pane holds the list, the band
+  draws only its first line.
 - A pane opened unasked that the engine does not place (a terminal under 144 columns, or 110 once the person opened
   it) is closed again at once, so the band keeps the list.
-- The person closing the pane (`ui.close` with origin `person`) sets `mode: band`, which holds only while the board
-  is long.
+- The person closing the pane (`ui.close` with origin `person`) sets `mode: band`, which holds until the board is
+  empty; holding it only while long would reopen the pane on the next pin.
 
 The tree: a status line, then the asks, progress (jobs in their place), background tasks and notes, each under its
 number (padded so they line up), its status in its tone's colour, its age, "from the reply" for a caught ask, its answer

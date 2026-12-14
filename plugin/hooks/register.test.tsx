@@ -43,7 +43,10 @@ const PANE = {
 const TYPED = { wait: false, origin: { kind: 'composer' } } as const
 
 type World = {
-  /** Whether the terminal seats a pane opened unasked. */
+  /**
+   * Whether the terminal seats a pane: narrow unless a test says otherwise. The mock refuses every open on a narrow
+   * one, though a real engine places a pane the person asked for (`/sticky`) at any width: tests of that pass true.
+   */
   isWide?: boolean
   /** What the plugin's store holds as the session starts. */
   kept?: Record<string, unknown>
@@ -54,10 +57,12 @@ type World = {
 }
 
 // Each hook here stands for the engine beneath the plugin. `seen` records what
-// the plugin asked of it, `sent` the prompts that entered, `store` what it
-// keeps, and `time` is the clock, which moves only when a test moves it.
+// the plugin asked of it, `seats` its opening and closing of the pane, `sent`
+// the prompts that entered, `store` what it keeps, and `time` is the clock,
+// which moves only when a test moves it.
 const engine = async ($: Engine, on: On, world: World = {}) => {
   const seen: string[] = []
+  const seats: string[] = []
   const sent: string[] = []
   const filled: string[] = []
   const store = new Map(Object.entries(world.kept ?? {}))
@@ -128,14 +133,14 @@ const engine = async ($: Engine, on: On, world: World = {}) => {
     return { value: undefined }
   })
   on('ui.open', () => {
-    seen.push('open')
+    seats.push('open')
 
     return {
-      value: world.isWide === false ? { isPlaced: false, reason: 'narrow' } : { isPlaced: true },
+      value: world.isWide === true ? { isPlaced: true } : { isPlaced: false, reason: 'narrow' },
     }
   })
   on('ui.close', (_, e) => {
-    seen.push(`close by ${e.origin.kind}`)
+    seats.push(`close by ${e.origin.kind}`)
 
     return { value: undefined }
   })
@@ -147,7 +152,7 @@ const engine = async ($: Engine, on: On, world: World = {}) => {
 
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
 
-  return { seen, sent, filled, store, time }
+  return { seen, seats, sent, filled, store, time }
 }
 
 const pin = ($: Engine, kind: string, text: string) => $.tool.call({ tool: PIN, kind, text })
@@ -286,43 +291,59 @@ test('the dismiss mark removes its item', async ($, on) => {
   expect(band).toContain('Merge to main?')
 })
 
-test('a long board moves to the pane and comes back when short', async ($, on) => {
-  const { seen } = await engine($, on)
+test('the first pin opens the pane and the last unpin closes it', async ($, on) => {
+  const { seats } = await engine($, on, { isWide: true })
 
-  for (let n = 1; n <= 10; n += 1) {
-    await pin($, 'ask', `Question ${n}?`)
-  }
-
-  expect(seen).toEqual([])
-  expect(await shown($, BAND)).toContain('Question 10?')
-
-  await pin($, 'ask', 'Question 11?')
-  expect(seen).toEqual(['open'])
+  await pin($, 'ask', 'Drop the legacy routes?')
+  expect(seats).toEqual(['open'])
 
   const band = await shown($, BAND)
-  expect(band).toContain('11 asks')
+  expect(band).toContain('1 ask')
   expect(band).toContain('in the Sticky pane')
-  expect(band).not.toContain('Question 1?')
+  expect(band).not.toContain('Drop the legacy routes?')
 
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
-    expect(await shown($, PANE, surface)).toContain('Question 11?')
+    expect(await shown($, PANE, surface)).toContain('Drop the legacy routes?')
   }
 
-  await $.tool.call({ tool: UNPIN, ids: ['11'] })
-  expect(seen).toEqual(['open', 'close by plugin'])
-  expect(await shown($, BAND)).toContain('Question 1?')
+  await pin($, 'note', 'Branch is not pushed')
+  expect(seats).toEqual(['open'])
+
+  await $.tool.call({ tool: UNPIN, ids: ['1', '2'] })
+  expect(seats).toEqual(['open', 'close by plugin'])
+  expect(await shown($, BAND)).toBe('engine')
 })
 
 test('a terminal too narrow for the pane keeps the list in the band', async ($, on) => {
-  await engine($, on, { isWide: false })
+  const { seats } = await engine($, on)
+  await pin($, 'ask', 'Drop the legacy routes?')
 
-  for (let n = 1; n <= 11; n += 1) {
-    await pin($, 'ask', `Question ${n}?`)
-  }
+  // Refused, the pane is closed again at once.
+  expect(seats).toEqual(['open', 'close by plugin'])
 
   const band = await shown($, BAND)
-  expect(band).toContain('Question 11?')
+  expect(band).toContain('Drop the legacy routes?')
   expect(band).not.toContain('in the Sticky pane')
+})
+
+test('background work alone stays in the band, and joins the pane once an item opens it', async ($, on) => {
+  const { seats } = await engine($, on, { isWide: true })
+  const stop = () =>
+    $.classic.Stop({
+      stop_hook_active: false,
+      background_tasks: [
+        { id: 't1', type: 'shell', status: 'running', description: 'the dev server', command: 'npm run dev' },
+      ],
+    })
+
+  await stop()
+  expect(seats).toEqual([])
+  expect(await shown($, BAND)).toContain('shell: npm run dev')
+
+  await pin($, 'note', 'Branch is not pushed')
+  await stop()
+  expect(seats).toEqual(['open'])
+  expect(await shown($, PANE)).toContain('shell: npm run dev')
 })
 
 test('an item carries the status and the tone Claude gives it', async ($, on) => {
@@ -358,7 +379,7 @@ test('an item carries the status and the tone Claude gives it', async ($, on) =>
 })
 
 test('the parts of a job are one line that opens', async ($, on) => {
-  const { seen } = await engine($, on)
+  await engine($, on)
   const part = (text: string, status: string, tone: string) =>
     $.tool.call({ tool: PIN, kind: 'progress', text, status, tone, group: 'Epic #40 checkout' })
 
@@ -368,12 +389,9 @@ test('the parts of a job are one line that opens', async ($, on) => {
   await part('#44 Receipts', 'queued', 'muted')
   await pin($, 'progress', 'Waiting for the nightly build')
 
-  // Twelve more parts would not move the board to the pane: a job is one line.
   for (let n = 45; n <= 56; n += 1) {
     await part(`#${n} More`, 'queued', 'muted')
   }
-
-  expect(seen).toEqual([])
 
   const closed = await shown($, BAND)
   expect(closed).toContain('Epic #40 checkout')
@@ -474,13 +492,23 @@ test("/sticky usage reports the reply check's calls and tokens", async ($, on) =
 // `ui.close` of theirs, so that path is checked in a session.
 
 test('/sticky and the key for the side move the board to the pane and back', async ($, on) => {
-  const { seen } = await engine($, on)
+  const { seats } = await engine($, on, { isWide: true })
   await pin($, 'note', 'Branch is not pushed')
+  expect(await shown($, BAND)).toContain('in the Sticky pane')
+
+  expect((await sticky($, '')).text).toBe('The sticky board is above the prompt.')
+  expect(seats).toEqual(['open', 'close by plugin'])
+  expect(await shown($, BAND)).toContain('Branch is not pushed')
+
+  // Their choice of the band holds while the board holds anything.
+  await pin($, 'ask', 'Merge to main?')
+  expect(seats).toEqual(['open', 'close by plugin'])
 
   expect((await sticky($, '')).text).toBe('The sticky board is in its pane.')
   expect(await shown($, BAND)).toContain('in the Sticky pane')
-  expect((await sticky($, '')).text).toBe('The sticky board is above the prompt.')
-  expect(seen).toEqual(['open', 'close by plugin'])
+
+  await press($, 'side', PANE)
+  expect(seats).toEqual(['open', 'close by plugin', 'open', 'close by plugin'])
   expect(await shown($, BAND)).toContain('Branch is not pushed')
 
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
@@ -488,10 +516,14 @@ test('/sticky and the key for the side move the board to the pane and back', asy
   await band.press({ key: 'side' })
   await band.unmount()
   expect(await shown($, BAND)).toContain('in the Sticky pane')
+  expect(seats).toEqual(['open', 'close by plugin', 'open', 'close by plugin', 'open'])
 
+  // Once emptied in the band, the board opens the pane again with its next item.
   await press($, 'side', PANE)
-  expect(seen).toEqual(['open', 'close by plugin', 'open', 'close by plugin'])
-  expect(await shown($, BAND)).toContain('Branch is not pushed')
+  await $.tool.call({ tool: UNPIN, ids: ['1', '2'] })
+  await pin($, 'note', 'Tag pushed')
+  expect(seats.at(-1)).toBe('open')
+  expect(await shown($, BAND)).toContain('in the Sticky pane')
 })
 
 test('a /clear takes the board off the screen', async ($, on) => {

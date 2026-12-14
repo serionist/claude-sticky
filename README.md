@@ -4,13 +4,13 @@
 
 # sticky
 
-A Claude Code plugin that keeps a board above the prompt with what Claude needs from you, what is still running and
+A Claude Code plugin that keeps a board beside the transcript with what Claude needs from you, what is still running and
 what you should not miss. When you come back to a long session, you read the board and not the transcript.
 
 ![The board in its pane beside the transcript: three asks with answer buttons, an epic of six issues with their statuses, a deploy and a note](docs/images/side.png)
 
-The picture shows the board moved to the side, with two details and one job opened. A short board sits in a band
-above the prompt.
+The picture shows the board in its pane, with two details and one job opened. On a narrow terminal it sits in a
+band above the prompt instead.
 
 ## Install
 
@@ -63,8 +63,9 @@ An ask leaves the board only once Claude Code has taken its answer. After you st
 nothing from a plugin until you send something yourself: the answers then stay marked and are put in your prompt
 box, and Enter sends them.
 
-A board of more than 10 lines moves to a pane beside the transcript and comes back when it is short again. `/sticky`
-moves it by hand, and `/sticky 3` opens or closes the detail of item 3.
+The board opens in a pane beside the transcript with its first item and closes when the last one goes; background
+shells alone show above the prompt. `/sticky` moves it between the pane and the band above the prompt: closing the
+pane keeps it in the band until the board is empty, and a pane `/sticky` opened stays until you close it. `/sticky 3` opens or closes the detail of item 3.
 
 The last row of the board holds its own actions and **keys**. Press `k` there, or click it, to list every key:
 
@@ -111,16 +112,16 @@ The text on the board goes into the session's own model requests and nowhere els
 ## Limits
 
 - The band draws in the terminal and the desktop app only. The pane draws everywhere.
-- The plugin moves a long board to the pane by itself only on a terminal of 144 columns or more (110 after you have
-  opened the pane with `/sticky`). On a narrower one the board stays in the band, and `/sticky` still opens the pane.
+- The plugin opens the pane by itself only on a terminal of 144 columns or more (110 after you have opened the pane
+  with `/sticky`). On a narrower one the board stays in the band, and `/sticky` still opens the pane.
 - A terminal raises a notification at once, through iTerm2, kitty, Ghostty or a plain bell. Only the desktop app can
   hold one until you are away, so the two-minute rule stands in for that.
 - The list of background shells is refreshed when a turn ends, not while it runs.
 - Answers you press while Claude is working reach it when the turn ends, not during it. A reply you type is read
   during the turn.
 
-These have not been tried in a live session yet: closing the pane by hand, the jump from a number to the transcript,
-a board after a real restart, notifications on Windows Terminal, the list of background shells, Claude changing
+These have not been tried in a live session yet: the jump from a number to the transcript,
+a board after a real restart, notifications on Windows Terminal, Claude changing
 the status of a job's part, answers held until a turn ends, and answers sent right after you stop a turn. [docs/testing-by-hand.md](docs/testing-by-hand.md) has the steps for each.
 
 ## Uninstall

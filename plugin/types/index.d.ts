@@ -35,7 +35,7 @@ export type Board = { seq: number; items: Item[]; savedAt?: number }
 export type Task = { id: string; type: string; label: string; status?: string }
 
 /**
- * `mode`: `auto` moves a long board to the pane, `pane` is the person's
+ * `mode`: `auto` opens the pane while the board holds an item, `pane` is the person's
  * /sticky, `band` their closing of the pane. `isInPane`: the pane draws it now.
  */
 export type Layout = { mode: 'auto' | 'pane' | 'band'; isInPane: boolean }

@@ -23,7 +23,7 @@ Each of these has never been seen working in a real session. Count one as tried 
 
 | Check | Steps | Expect |
 |---|---|---|
-| closing the pane by hand | pin until the board has more than 10 lines, so it moves to the pane; close the pane with `ctrl+x x` | the band takes the full list back; the pane does not reopen while the board stays long; once the board is 10 lines or fewer and grows past 10 again, the pane opens again |
+| a narrow terminal | under 110 columns (or under 144 after closing the pane by hand), pin, unpin and let a turn end | the board stays in the band, with no flash of a pane |
 | the jump to the transcript | scroll the transcript well away from the pin; press an item's number (`ctrl+x`, `tab` to it, `enter`) | the transcript scrolls to the `pin` call that made it. After a `/compact`, the toast "Sticky: could not show where item N was pinned" instead |
 | a board after a real restart | pin two items; quit with `/exit`; run `claude --plugin-dir <clone>/plugin --resume` and pick that session | the same items, under the same numbers; the next pin takes the next number |
 | notifications on Windows Terminal | in Windows Terminal, send "Run `sleep 150` in the shell, then pin an ask", and touch nothing until the pin: the two minutes count from your last prompt or press | a notification titled "Claude is waiting on you" with the ask's text; unpinning the ask takes it back where the terminal supports that. Note what Windows Terminal showed, if anything |
@@ -40,21 +40,25 @@ Run these again when a change touches them.
 | the reply check | Claude ends a turn with a question it did not pin: within seconds an ask "from the reply" appears |
 | details | **more** opens the detail, `e` opens them all, `/sticky 1` opens or closes item 1's |
 | statuses, tones and a job | each item's status in its tone's colour; a job as one line with a dot per part and a count per status, and **more** listing its parts (the README's screenshot) |
-| the pane | `/sticky` moves the board beside the transcript, and the band keeps its first line |
+| the pane by default | at 144 columns or more, the first pin opens the pane and the band keeps its first line; unpinning the last item closes it; a background shell alone stays in the band |
+| closing the pane by hand | close the pane by the mark on its frame (`ctrl+x x` may not reach Claude Code: #26), then pin: the band takes the full list back and the pane stays closed; unpin everything, pin again, and the pane opens |
+| a placed pane, then a narrower window | with the pane open, narrow the window: the pane stays, with the list in it |
+| `/sticky` | with the board in the band after a close, it moves the board back beside the transcript |
+| background work | a background shell listed with its status at the turn's end |
 
-Two more have run only in the tests. Until a live run is recorded, try them too:
+These have run only in the tests. Until a live run is recorded, try them too:
 
 | Check | Steps | Expect |
 |---|---|---|
 | moving a job's parts | "Pin an epic of four issues as one job, statuses queued, then move one to in review and one to merged" | `1 merged · 1 in review · 2 queued` on the job's line; Claude moved the parts by number, naming only the status |
-| background work | start a background shell, end the turn | the shell listed with its status; a subagent never listed |
+| subagents left out | start a subagent in the background, end the turn | it is never listed with the shells |
 | answers held during a turn | "Pin an ask with the options yes and no, then run `sleep 60` in the shell and stop"; press an answer and `a` while the sleep runs | the last row says the answer goes to Claude when the turn ends, and the ask stays; when the turn ends, one message of yours, once, its text white as soon as Claude replies; Claude does not get it a second time |
 | answers after a stop | pin an ask with the options yes and no; start a long turn and stop it with `esc`; without typing anything, press an answer and `a` | either one message of yours and the ask gone, or a toast saying Claude Code did not take the answers, the text in your prompt box, and the ask still on the board with its answer marked; Enter then sends it. Note which of the two happened |
 
 ## Also worth a look
 
 - The desktop app: the band draws; the pane draws; a notification waits until you are away.
-- A terminal under 144 columns: a long board stays in the band; `/sticky` still opens the pane.
+- A terminal under 144 columns: the board stays in the band; `/sticky` still opens the pane.
 - `/config`: each of `notify`, `catchAsks` and `showKeys` turned off does what the README says.
 
 ## Recording it
