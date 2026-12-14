@@ -23,7 +23,10 @@ Each of these has never been seen working in a real session. Count one as tried 
 
 | Check | Steps | Expect |
 |---|---|---|
-| closing the pane by hand | pin until the board has more than 10 lines, so it moves to the pane; close the pane with `ctrl+x x` | the band takes the full list back; the pane does not reopen while the board stays long; once the board is 10 lines or fewer and grows past 10 again, the pane opens again |
+| the pane by default | at 144 columns or more, pin one item; then let a background shell run with nothing pinned | the first pin opens the pane and the band keeps its first line; unpinning the last item closes it; a shell alone stays in the band |
+| closing the pane by hand | pin an item, so the pane opens; close it with `ctrl+x x`; pin another | the band takes the full list back; the pane does not reopen while the board holds anything; unpin everything, pin again, and the pane opens |
+| a narrow terminal | under 110 columns (or under 144 after closing the pane by hand), pin, unpin and let a turn end | the board stays in the band, with no flash of a pane |
+| a placed pane, then a narrower window | with the pane open, narrow the window, for example snap it to half the screen | the list stays visible in the pane or the band; note what happened if it shows in neither |
 | the jump to the transcript | scroll the transcript well away from the pin; press an item's number (`ctrl+x`, `tab` to it, `enter`) | the transcript scrolls to the `pin` call that made it. After a `/compact`, the toast "Sticky: could not show where item N was pinned" instead |
 | a board after a real restart | pin two items; quit with `/exit`; run `claude --plugin-dir <clone>/plugin --resume` and pick that session | the same items, under the same numbers; the next pin takes the next number |
 | notifications on Windows Terminal | in Windows Terminal, send "Run `sleep 150` in the shell, then pin an ask", and touch nothing until the pin: the two minutes count from your last prompt or press | a notification titled "Claude is waiting on you" with the ask's text; unpinning the ask takes it back where the terminal supports that. Note what Windows Terminal showed, if anything |
@@ -54,7 +57,7 @@ Two more have run only in the tests. Until a live run is recorded, try them too:
 ## Also worth a look
 
 - The desktop app: the band draws; the pane draws; a notification waits until you are away.
-- A terminal under 144 columns: a long board stays in the band; `/sticky` still opens the pane.
+- A terminal under 144 columns: the board stays in the band; `/sticky` still opens the pane.
 - `/config`: each of `notify`, `catchAsks` and `showKeys` turned off does what the README says.
 
 ## Recording it
