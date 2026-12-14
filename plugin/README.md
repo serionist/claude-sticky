@@ -16,15 +16,13 @@ are listed by themselves as each turn ends. Each item has a number and stays unt
 - **Details** open under an item; its age shows; its number jumps to where it was pinned.
 - **The pane:** the board opens beside the transcript with its first item, on a terminal of 144 columns or more,
   and closes with its last, unless `/sticky` opened it; on a narrower one it sits above the prompt. `/sticky` moves
-  it by hand; `/sticky 3` opens item 3's detail; `/sticky usage` reports the reply check's calls and tokens.
+  it by hand; `/sticky 3` opens item 3's detail.
 - **Keys:** `ctrl+x`, then `tab`, gives the board the keyboard; then `a` sends answers, `e` opens every detail and
   job, `s` moves the board, `esc` goes back to the prompt.
 
-Settings (in `/config`), all on by default:
+Settings (in `/config`), both on by default:
 
 - `notify`: a notification when an ask lands and you have not typed or pressed anything for two minutes.
-- `catchAsks`: at each turn end, one short Haiku call reads Claude's reply and pins questions it asked but did not
-  pin, leaving out those the board already holds.
 - `showKeys`: **keys** in the board's last row, which lists the keys when you press `k`.
 
 Install it at the prompt with `/plugin install sticky --marketplace serionist/claude-sticky`.
