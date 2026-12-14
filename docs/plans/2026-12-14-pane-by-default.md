@@ -10,8 +10,8 @@ approved_at:
 
 ## Goal
 
-The board opens in its pane beside the transcript whenever it holds anything, short or long, and the pane closes when
-the board is empty. Today a board waits in the band above the prompt until it passes 10 lines (`BAND_LINES`), so
+The board opens in its pane beside the transcript whenever it holds an item, short or long, and the pane closes when
+the last item goes. Background shells alone do not open it (Q1). Today a board waits in the band above the prompt until it passes 10 lines (`BAND_LINES`), so
 the pane, which shows the whole board with its details and jobs opened and leaves the prompt area alone, is what a
 person sees only on a long board or after `/sticky`.
 
@@ -24,12 +24,13 @@ One rule changes in `arrange` (`plugin/hooks/register.tsx`): "long" becomes "not
 
 | `layout.mode` | Today | After |
 |---|---|---|
-| `auto` | pane when lines > 10 | pane when lines > 0 |
-| `band` (the person closed the pane, or `/sticky` from the pane) | holds while lines > 10, then falls back to `auto` | holds while lines > 0, then falls back to `auto` |
+| `auto` | pane when lines > 10 | pane when the board holds an item |
+| `band` (the person closed the pane, or `/sticky` from the pane) | holds while lines > 10, then falls back to `auto` | holds while the board holds an item, then falls back to `auto` |
 | `pane` (`/sticky` from the band) | pane, even when empty | unchanged |
 
-- `BAND_LINES` and the line count go: `arrange` only needs whether the board, its parts or the background tasks hold
-  anything (`items.length + tasks.length > 0`). `laidOut` stays, as the drawing uses it.
+- `BAND_LINES` and the line count go: `arrange` only needs `items.length > 0`. Background shells alone stay in the
+  band, and show in the pane once it is open: a dev server should not pull a pane open, and their list refreshes only
+  at a turn's end, so such a pane would outstay them. `laidOut` stays, as the drawing uses it.
 - The `band` mode now holds until the board is empty: with "long" gone, holding it only while long would reopen the
   pane on the next pin after the person closed it. An empty board ends their choice, as a short one does today.
 - Unchanged: a pane opened unasked that the engine does not place (a terminal under 144 columns, 110 once the person
@@ -48,10 +49,8 @@ Alternatives considered:
 ## Compatibility
 
 No one-way door moves: the settings, `/sticky` and its argument, the tools, how answers read and the saved board stay
-as they are. What users notice: the first pin opens the pane on a wide terminal; a narrow one keeps the band, as now. If
-background shells alone open the pane (Q1), a session with no pins but a background dev server sees the pane open at a
-turn's end and stay until a later turn ends with none, as the task list refreshes only then; CHANGELOG and README
-say so.
+as they are. What users notice: the first pin opens the pane on a wide terminal; a narrow one keeps the band, as now. Background
+shells with nothing pinned stay in the band (Q1).
 A session already running when the plugin updates keeps its `layout` atom; the next change seats the board by the new
 rule. No Claude Code version change.
 
@@ -74,7 +73,8 @@ In `plugin/hooks/register.test.tsx`:
 - **New:** the first pin opens the pane (`seats` is `['open']`), the band shows only "in the Sticky pane", the pane
   draws the item on terminal, desktop, vscode and mobile (the loop of the test it replaces), and unpinning the last
   item closes it (`['open', 'close by plugin']`).
-- **New:** background tasks alone open the pane, and clear when they end.
+- **New:** background tasks alone keep the board in the band (`seats` stays empty); pinning an item then opens the
+  pane, and the tasks draw in it.
 - **Changed:** "a terminal too narrow for the pane keeps the list in the band" with a one-item board.
 - **Changed:** `/sticky` and the side key: from the pane to the band and back, starting in the pane after the first
   pin; `band` holds across a second pin, and the pane opens again after the board empties and fills.
@@ -120,7 +120,8 @@ In `plugin/hooks/register.test.tsx`:
 
 **How:** a fresh general-purpose agent, Opus 5.5, 2026-12-14, on 3ea6db7. The clone had no engine types; it read the
 hooks API from a copy Claude Code 2.1.294 wrote in another clone (this repo pins 2.1.332). **Verdict:** needs-answers
-(only minors; Q1 open). **Now:** P1 to P4 fixed in the plan.
+(only minors; Q1 open). **Now:** P1 to P4 fixed in the plan; Q1 answered and applied (Goal, Design, Compatibility,
+Tests). Verdict after the answer: approved.
 
 | # | Sev | Finding | Status |
 |---|---|---|---|
@@ -135,7 +136,7 @@ move); test weakening (the dropped `seen === []` in the job test checks the line
 
 | # | Question | Recommendation | Answer |
 |---|---|---|---|
-| Q1 | Do background shells alone, with nothing pinned, open the pane? | No: open on items only (`items.length > 0`); shells show in the band, or in the pane once it is open. A dev server should not pull a pane open, and the list refreshes only at turn end | |
+| Q1 | Do background shells alone, with nothing pinned, open the pane? | No: open on items only (`items.length > 0`); shells show in the band, or in the pane once it is open. A dev server should not pull a pane open, and the list refreshes only at turn end | no, items only (maintainer, 2a) |
 
 Improvements:
 
