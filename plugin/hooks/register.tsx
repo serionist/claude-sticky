@@ -157,7 +157,7 @@ const listed = (item: Item) =>
 /**
  * Seats the board where its items and the person's choice put it: opens the
  * pane once an item is pinned or on their /sticky, and closes it when the last
- * goes, unless their /sticky opened it.
+ * goes, unless their /sticky opened it on an empty board.
  * Background work alone stays in the band: a dev server should not pull a pane
  * open, and its list is refreshed only as a turn ends.
  */
@@ -256,7 +256,11 @@ const adopt = async ($: EngineInterface) => {
 /** Moves the board to the side, or back above the prompt: the person's ask. */
 const move = async ($: EngineInterface) => {
   const { isInPane } = await read($, layout)
-  const asked: Layout = { mode: isInPane ? 'band' : 'pane', isInPane }
+  const hasItems = (await read($, board)).items.length > 0
+  // With items, the pane they asked for follows the default rule and closes with the last one; an empty board's
+  // pane is theirs to close.
+  const toPane: Layout['mode'] = hasItems ? 'auto' : 'pane'
+  const asked: Layout = { mode: isInPane ? 'band' : toPane, isInPane }
   await update($, layout, () => asked)
   await arrange($)
 }

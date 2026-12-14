@@ -22,6 +22,7 @@ Each of these has never been seen working in a real session. Count one as tried 
 
 | Check | Steps | Expect |
 |---|---|---|
+| `/sticky`'s pane closing with the last item | on a narrow terminal, `/sticky` with items on the board, then unpin them all | the pane `/sticky` opened closes with the last item; on an empty board, `/sticky` opens a pane that stays until you close it |
 | a narrow terminal | under 110 columns (or under 144 after closing the pane by hand), pin, unpin and let a turn end | the board stays in the band, with no flash of a pane |
 | the jump to the transcript | scroll the transcript well away from the pin; press an item's number (`ctrl+x`, `tab` to it, `enter`) | the transcript scrolls to the `pin` call that made it. After a `/compact`, the toast "Sticky: could not show where item N was pinned" instead |
 | a board after a real restart | pin two items; quit with `/exit`; run `claude --plugin-dir <clone>/plugin --resume` and pick that session | the same items, under the same numbers; the next pin takes the next number |
