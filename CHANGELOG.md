@@ -6,6 +6,8 @@ in the same PR; `docs/releasing.md` says how a release dates it.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-14)
+
 ### Breaking
 
 - The reply check is removed, with its `catchAsks` setting. A small model read each of Claude's replies and pinned
